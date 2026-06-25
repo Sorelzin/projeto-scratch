@@ -1,0 +1,1416 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jogo no Scratch – Pensamento Computacional</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    /* ============================================================
+       RESET & BASE
+    ============================================================ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --navy:    #0f2044;
+      --blue:    #1a3a6e;
+      --mid:     #2d5fa5;
+      --accent:  #FF6B35;
+      --accent2: #f7c948;
+      --white:   #ffffff;
+      --offwhite:#f4f7fc;
+      --gray:    #6b7a99;
+      --light:   #e8eef7;
+      --card-shadow: 0 4px 24px rgba(15,32,68,.10);
+      --radius:  14px;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      color: var(--navy);
+      background: var(--white);
+      line-height: 1.65;
+      overflow-x: hidden;
+    }
+
+    h1,h2,h3,h4 { font-family: 'Space Grotesk', sans-serif; line-height: 1.2; }
+
+    /* ============================================================
+       NAV
+    ============================================================ */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+      background: rgba(15,32,68,.96);
+      backdrop-filter: blur(10px);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 5%;
+      height: 64px;
+      border-bottom: 1px solid rgba(255,255,255,.08);
+    }
+
+    .nav-logo {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700; font-size: 1.1rem;
+      color: var(--white);
+      display: flex; align-items: center; gap: 10px;
+      text-decoration: none;
+    }
+
+    .nav-logo .scratch-cat {
+      width: 34px; height: 34px;
+    }
+
+    .nav-links {
+      display: flex; gap: 8px; list-style: none;
+    }
+
+    .nav-links a {
+      color: rgba(255,255,255,.75);
+      text-decoration: none;
+      font-size: .83rem;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 8px;
+      transition: all .2s;
+    }
+
+    .nav-links a:hover { color: var(--white); background: rgba(255,255,255,.1); }
+
+    .nav-cta {
+      background: var(--accent) !important;
+      color: var(--white) !important;
+      border-radius: 8px;
+      padding: 6px 16px !important;
+    }
+    .nav-cta:hover { background: #e55a25 !important; }
+
+    .hamburger {
+      display: none; flex-direction: column; gap: 5px; cursor: pointer;
+      background: none; border: none; padding: 4px;
+    }
+    .hamburger span {
+      display: block; width: 24px; height: 2px; background: var(--white); border-radius: 2px;
+      transition: all .3s;
+    }
+
+    .mobile-menu {
+      display: none; position: fixed; top: 64px; left: 0; right: 0;
+      background: var(--navy); padding: 16px 5% 24px; z-index: 999;
+      flex-direction: column; gap: 4px;
+    }
+    .mobile-menu.open { display: flex; }
+    .mobile-menu a {
+      color: rgba(255,255,255,.8); text-decoration: none;
+      padding: 10px 0; font-size: .95rem; font-weight: 500;
+      border-bottom: 1px solid rgba(255,255,255,.06);
+    }
+
+    /* ============================================================
+       HERO
+    ============================================================ */
+    #hero {
+      min-height: 100vh;
+      background: linear-gradient(135deg, var(--navy) 0%, var(--blue) 60%, #1f4d9e 100%);
+      display: flex; align-items: center;
+      padding: 100px 5% 60px;
+      position: relative; overflow: hidden;
+    }
+
+    /* Floating code blocks – the signature element */
+    .code-float {
+      position: absolute; pointer-events: none;
+      font-family: 'Space Grotesk', monospace;
+      font-size: .8rem; font-weight: 600;
+      color: rgba(255,255,255,.13);
+      user-select: none;
+    }
+    .cf1  { top: 12%; right: 6%;  font-size: 1.1rem; animation: drift1 8s ease-in-out infinite; }
+    .cf2  { top: 35%; right: 2%;  font-size: .75rem; animation: drift2 11s ease-in-out infinite; }
+    .cf3  { bottom: 18%; right: 8%; font-size: .9rem; animation: drift1 9s ease-in-out infinite reverse; }
+    .cf4  { top: 60%; right: 22%; font-size: .7rem; animation: drift2 13s ease-in-out infinite; }
+    .cf5  { top: 22%; right: 32%; font-size: .65rem; animation: drift1 7s ease-in-out infinite; opacity: .08; }
+
+    @keyframes drift1 { 0%,100%{transform:translateY(0px)} 50%{transform:translateY(-18px)} }
+    @keyframes drift2 { 0%,100%{transform:translateY(0px)} 50%{transform:translateY(12px)} }
+
+    .hero-content { max-width: 680px; position: relative; z-index: 2; }
+
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(255,107,53,.18); border: 1px solid rgba(255,107,53,.35);
+      color: #ffaa85; font-size: .8rem; font-weight: 600;
+      padding: 5px 14px; border-radius: 999px; margin-bottom: 24px;
+      letter-spacing: .04em; text-transform: uppercase;
+    }
+
+    #hero h1 {
+      font-size: clamp(2.2rem, 5vw, 3.8rem);
+      color: var(--white); font-weight: 800;
+      margin-bottom: 20px; letter-spacing: -.02em;
+    }
+
+    #hero h1 span { color: var(--accent); }
+
+    #hero p {
+      font-size: 1.1rem; color: rgba(255,255,255,.75);
+      max-width: 540px; margin-bottom: 36px; font-weight: 300;
+    }
+
+    .hero-btns { display: flex; gap: 14px; flex-wrap: wrap; }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--white); font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700; font-size: .95rem;
+      padding: 14px 28px; border-radius: 10px;
+      text-decoration: none; border: none; cursor: pointer;
+      transition: all .2s; display: inline-flex; align-items: center; gap: 8px;
+    }
+    .btn-primary:hover { background: #e55a25; transform: translateY(-2px); box-shadow: 0 8px 24px rgba(255,107,53,.4); }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--white); font-family: 'Space Grotesk', sans-serif;
+      font-weight: 600; font-size: .95rem;
+      padding: 13px 28px; border-radius: 10px;
+      text-decoration: none; border: 2px solid rgba(255,255,255,.3);
+      cursor: pointer; transition: all .2s; display: inline-flex; align-items: center; gap: 8px;
+    }
+    .btn-outline:hover { border-color: var(--white); background: rgba(255,255,255,.08); transform: translateY(-2px); }
+
+    .hero-visual {
+      position: absolute; right: 5%; top: 50%; transform: translateY(-50%);
+      width: min(420px, 40vw); opacity: .9; z-index: 2;
+    }
+
+    /* ============================================================
+       SECTION COMMON
+    ============================================================ */
+    section { padding: 80px 5%; }
+
+    .section-label {
+      font-size: .75rem; font-weight: 700; letter-spacing: .12em;
+      text-transform: uppercase; color: var(--accent);
+      margin-bottom: 10px; display: block;
+    }
+
+    .section-title {
+      font-size: clamp(1.7rem, 3vw, 2.4rem);
+      font-weight: 800; color: var(--navy); margin-bottom: 16px;
+    }
+
+    .section-sub {
+      font-size: 1rem; color: var(--gray); max-width: 600px; line-height: 1.7;
+    }
+
+    .section-header { margin-bottom: 52px; }
+
+    .section-alt { background: var(--offwhite); }
+
+    /* ============================================================
+       SOBRE
+    ============================================================ */
+    #sobre .sobre-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center;
+    }
+
+    #sobre .sobre-text p {
+      color: var(--gray); margin-bottom: 16px; line-height: 1.8;
+    }
+
+    .stat-row {
+      display: flex; gap: 24px; margin-top: 28px;
+    }
+
+    .stat-item {
+      background: var(--light); border-radius: var(--radius);
+      padding: 18px 22px; flex: 1;
+    }
+
+    .stat-item .num {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.8rem; font-weight: 800; color: var(--blue);
+    }
+
+    .stat-item .lbl {
+      font-size: .78rem; color: var(--gray); font-weight: 500;
+    }
+
+    .sobre-visual {
+      background: linear-gradient(135deg, var(--blue), var(--mid));
+      border-radius: 20px; padding: 40px;
+      display: flex; flex-direction: column; gap: 16px;
+    }
+
+    .sobre-tag {
+      display: inline-flex; align-items: center; gap: 10px;
+      background: rgba(255,255,255,.15); border-radius: 10px;
+      padding: 12px 18px; color: var(--white); font-weight: 500; font-size: .9rem;
+    }
+
+    .sobre-tag svg { flex-shrink: 0; }
+
+    /* ============================================================
+       OBJETIVO
+    ============================================================ */
+    #objetivo .obj-box {
+      background: linear-gradient(135deg, var(--navy) 0%, var(--blue) 100%);
+      border-radius: 20px; padding: 50px; display: flex; align-items: flex-start; gap: 36px;
+    }
+
+    .obj-icon {
+      background: var(--accent); border-radius: 16px;
+      width: 72px; height: 72px; display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .obj-box p { color: rgba(255,255,255,.85); font-size: 1.05rem; line-height: 1.8; }
+    .obj-box h3 { color: var(--white); font-size: 1.5rem; margin-bottom: 12px; }
+
+    /* ============================================================
+       PÚBLICO
+    ============================================================ */
+    #publico .publico-cards {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-bottom: 36px;
+    }
+
+    .pub-card {
+      background: var(--white); border-radius: var(--radius);
+      border: 2px solid var(--light);
+      padding: 36px 28px; text-align: center;
+      box-shadow: var(--card-shadow); transition: all .25s;
+    }
+
+    .pub-card:hover { transform: translateY(-4px); border-color: var(--mid); }
+
+    .pub-emoji { font-size: 3rem; margin-bottom: 14px; display: block; }
+
+    .pub-card h3 { color: var(--navy); font-size: 1.2rem; margin-bottom: 8px; }
+    .pub-card p  { color: var(--gray); font-size: .87rem; }
+
+    .pub-desc {
+      background: var(--light); border-left: 4px solid var(--accent);
+      border-radius: 0 var(--radius) var(--radius) 0;
+      padding: 20px 24px; color: var(--gray); font-size: .95rem; line-height: 1.7;
+    }
+
+    /* ============================================================
+       METODOLOGIA – TIMELINE
+    ============================================================ */
+    #metodologia .timeline {
+      position: relative; max-width: 700px; margin: 0 auto;
+    }
+
+    .timeline::before {
+      content: ''; position: absolute;
+      left: 28px; top: 0; bottom: 0; width: 2px;
+      background: linear-gradient(to bottom, var(--accent), var(--mid));
+    }
+
+    .t-item {
+      display: flex; gap: 28px; align-items: flex-start;
+      margin-bottom: 32px; position: relative;
+    }
+
+    .t-dot {
+      width: 56px; height: 56px; border-radius: 50%; flex-shrink: 0;
+      background: var(--white); border: 3px solid var(--accent);
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Space Grotesk', sans-serif; font-weight: 800;
+      color: var(--accent); font-size: 1.05rem; position: relative; z-index: 1;
+    }
+
+    .t-content { padding-top: 12px; }
+
+    .t-content h4 { color: var(--navy); font-size: 1rem; font-weight: 700; margin-bottom: 4px; }
+    .t-content p  { color: var(--gray); font-size: .87rem; }
+
+    /* ============================================================
+       O QUE É PC
+    ============================================================ */
+    #oquepc {
+      background: var(--navy);
+    }
+
+    #oquepc .section-title { color: var(--white); }
+    #oquepc .section-label { color: var(--accent); }
+
+    #oquepc .pc-text {
+      color: rgba(255,255,255,.75); font-size: 1.05rem; max-width: 640px; line-height: 1.8;
+      margin-bottom: 40px;
+    }
+
+    #oquepc .pc-highlights {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; max-width: 700px;
+    }
+
+    .pc-hl {
+      background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.12);
+      border-radius: var(--radius); padding: 22px 24px;
+      display: flex; align-items: center; gap: 14px;
+    }
+
+    .pc-hl-icon {
+      width: 44px; height: 44px; border-radius: 10px;
+      background: var(--accent); display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .pc-hl span { color: rgba(255,255,255,.85); font-size: .9rem; font-weight: 500; }
+
+    /* ============================================================
+       QUATRO PILARES
+    ============================================================ */
+    #pilares .pilares-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px;
+    }
+
+    .pilar-card {
+      background: var(--white); border-radius: var(--radius);
+      box-shadow: var(--card-shadow); overflow: hidden;
+      border: 1px solid var(--light);
+      transition: transform .25s, box-shadow .25s;
+    }
+
+    .pilar-card:hover { transform: translateY(-5px); box-shadow: 0 12px 36px rgba(15,32,68,.16); }
+
+    .pilar-header {
+      padding: 28px 28px 20px;
+      display: flex; align-items: center; gap: 16px;
+    }
+
+    .pilar-icon {
+      width: 56px; height: 56px; border-radius: 14px;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+
+    .pi-1 { background: #fff3ee; }
+    .pi-2 { background: #fffbe6; }
+    .pi-3 { background: #eef6ff; }
+    .pi-4 { background: #edfdf5; }
+
+    .pilar-header h3 { font-size: 1.1rem; color: var(--navy); font-weight: 700; }
+
+    .pilar-body { padding: 0 28px 28px; color: var(--gray); font-size: .9rem; line-height: 1.7; }
+
+    .pilar-num {
+      font-family: 'Space Grotesk', sans-serif; font-size: 3rem; font-weight: 800;
+      color: var(--light); position: absolute; right: 20px; top: 16px;
+      line-height: 1; pointer-events: none;
+    }
+
+    .pilar-card { position: relative; }
+
+    /* ============================================================
+       FLUXOGRAMA
+    ============================================================ */
+    #fluxograma .fluxo-box {
+      background: var(--offwhite); border: 2px dashed var(--light);
+      border-radius: 20px; padding: 60px 40px;
+      display: flex; flex-direction: column; align-items: center; text-align: center; gap: 16px;
+    }
+
+    .fluxo-placeholder-icon { opacity: .35; }
+
+    .fluxo-box p { color: var(--gray); font-size: .9rem; font-style: italic; max-width: 420px; }
+
+    .fluxo-label {
+      font-size: .8rem; color: var(--gray); font-style: italic; margin-top: 20px;
+      text-align: center;
+    }
+
+    /* ============================================================
+       JOGO / OBJETO DE APRENDIZAGEM
+    ============================================================ */
+    #jogo .scratch-container {
+      background: linear-gradient(135deg, #1a3a6e, #2d5fa5);
+      border-radius: 20px; padding: 50px 40px;
+      display: flex; flex-direction: column; align-items: center; gap: 28px;
+    }
+
+    .scratch-embed {
+      width: 100%; aspect-ratio: 16/9; border-radius: 14px;
+      background: rgba(0,0,0,.3); display: flex; align-items: center;
+      justify-content: center; flex-direction: column; gap: 18px;
+      border: 2px dashed rgba(255,255,255,.25);
+    }
+
+    .scratch-embed p {
+      color: rgba(255,255,255,.6); font-size: .9rem; font-style: italic; text-align: center;
+      max-width: 360px;
+    }
+
+    .scratch-embed a {
+      color: var(--accent); font-weight: 600; text-decoration: none;
+    }
+
+    .scratch-btns { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
+
+    /* ============================================================
+       TABELA
+    ============================================================ */
+    #tabela table {
+      width: 100%; border-collapse: collapse; border-radius: var(--radius);
+      overflow: hidden; box-shadow: var(--card-shadow);
+    }
+
+    #tabela thead { background: var(--navy); }
+    #tabela thead th {
+      color: var(--white); font-family: 'Space Grotesk', sans-serif;
+      font-size: .85rem; font-weight: 700; letter-spacing: .05em;
+      text-transform: uppercase; padding: 18px 24px; text-align: left;
+    }
+
+    #tabela tbody tr { border-bottom: 1px solid var(--light); background: var(--white); }
+    #tabela tbody tr:nth-child(even) { background: var(--offwhite); }
+    #tabela tbody tr:hover { background: var(--light); }
+
+    #tabela td { padding: 16px 24px; font-size: .92rem; }
+    #tabela td:first-child { font-weight: 700; color: var(--blue); }
+    #tabela td:last-child  { color: var(--gray); }
+
+    .pilar-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--light); border-radius: 99px;
+      padding: 4px 12px; font-size: .8rem; font-weight: 700;
+      color: var(--navy);
+    }
+
+    /* ============================================================
+       PEDAGÓGICO
+    ============================================================ */
+    #pedagogico .ped-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px;
+    }
+
+    .ped-card {
+      background: var(--white); border-radius: var(--radius);
+      border: 1px solid var(--light); padding: 28px 24px;
+      box-shadow: var(--card-shadow);
+    }
+
+    .ped-card .ped-icon {
+      width: 48px; height: 48px; border-radius: 12px;
+      background: var(--light); display: flex; align-items: center; justify-content: center;
+      margin-bottom: 14px;
+    }
+
+    .ped-card h4 { font-size: .95rem; color: var(--navy); margin-bottom: 8px; font-weight: 700; }
+    .ped-card p  { font-size: .85rem; color: var(--gray); line-height: 1.7; }
+
+    .ped-text {
+      color: var(--gray); font-size: 1rem; line-height: 1.8; max-width: 720px; margin-bottom: 40px;
+    }
+
+    /* ============================================================
+       REGISTROS
+    ============================================================ */
+    #registros .reg-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px;
+    }
+
+    .reg-card {
+      background: var(--white); border-radius: var(--radius);
+      border: 2px dashed var(--light); aspect-ratio: 4/3;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 12px; color: var(--gray); font-size: .85rem; text-align: center; padding: 20px;
+      transition: border-color .2s;
+    }
+
+    .reg-card:hover { border-color: var(--mid); }
+
+    .reg-card svg { opacity: .3; }
+    .reg-card span { font-style: italic; }
+
+    /* ============================================================
+       EQUIPE
+    ============================================================ */
+    #equipe .equipe-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px;
+    }
+
+    .membro {
+      background: var(--white); border-radius: var(--radius);
+      box-shadow: var(--card-shadow); padding: 32px 24px;
+      text-align: center; border: 1px solid var(--light);
+      transition: transform .25s;
+    }
+
+    .membro:hover { transform: translateY(-4px); }
+
+    .avatar {
+      width: 72px; height: 72px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--mid), var(--accent));
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Space Grotesk', sans-serif; font-size: 1.4rem;
+      font-weight: 800; color: var(--white); margin: 0 auto 14px;
+      border: 3px solid var(--light);
+    }
+
+    .membro h4 { font-size: .92rem; color: var(--navy); font-weight: 700; }
+    .membro p  { font-size: .78rem; color: var(--gray); margin-top: 4px; }
+
+    /* ============================================================
+       FEEDBACK
+    ============================================================ */
+    #feedback { background: var(--navy); }
+    #feedback .section-title { color: var(--white); }
+    #feedback .section-label { color: var(--accent); }
+    #feedback .section-sub   { color: rgba(255,255,255,.6); }
+
+    .fb-form {
+      max-width: 600px; background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.12); border-radius: 20px;
+      padding: 40px; display: flex; flex-direction: column; gap: 22px;
+    }
+
+    .fb-form label {
+      font-size: .82rem; font-weight: 600; color: rgba(255,255,255,.7);
+      display: block; margin-bottom: 7px; letter-spacing: .04em; text-transform: uppercase;
+    }
+
+    .fb-form input, .fb-form textarea {
+      width: 100%; background: rgba(255,255,255,.08);
+      border: 1px solid rgba(255,255,255,.15); border-radius: 10px;
+      color: var(--white); font-family: 'Inter', sans-serif; font-size: .95rem;
+      padding: 12px 16px; outline: none; transition: border-color .2s;
+    }
+
+    .fb-form input:focus, .fb-form textarea:focus {
+      border-color: var(--accent);
+    }
+
+    .fb-form textarea { min-height: 110px; resize: vertical; }
+
+    .fb-form input::placeholder, .fb-form textarea::placeholder {
+      color: rgba(255,255,255,.3);
+    }
+
+    /* STARS */
+    .stars-row { display: flex; gap: 8px; }
+
+    .star-btn {
+      background: none; border: none; cursor: pointer;
+      font-size: 2rem; line-height: 1; transition: transform .15s;
+      color: rgba(255,255,255,.2);
+    }
+
+    .star-btn.active { color: var(--accent2); }
+    .star-btn:hover  { transform: scale(1.2); }
+
+    .fb-submit {
+      background: var(--accent); color: var(--white);
+      font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: .95rem;
+      border: none; border-radius: 10px; padding: 14px 28px;
+      cursor: pointer; transition: all .2s; display: flex; align-items: center; gap: 8px;
+      align-self: flex-start;
+    }
+
+    .fb-submit:hover { background: #e55a25; transform: translateY(-2px); }
+
+    .fb-success {
+      display: none; background: rgba(72,199,142,.15); border: 1px solid rgba(72,199,142,.3);
+      border-radius: 12px; padding: 18px 22px; color: #48c78e;
+      font-weight: 600; text-align: center;
+    }
+
+    /* ============================================================
+       FOOTER
+    ============================================================ */
+    footer {
+      background: #080f1e; color: rgba(255,255,255,.5);
+      padding: 48px 5% 32px;
+    }
+
+    .footer-inner {
+      display: flex; justify-content: space-between; align-items: flex-start;
+      gap: 32px; flex-wrap: wrap; margin-bottom: 36px;
+    }
+
+    .footer-brand { max-width: 320px; }
+
+    .footer-brand h3 {
+      font-family: 'Space Grotesk', sans-serif; font-size: 1.1rem;
+      color: var(--white); margin-bottom: 10px;
+    }
+
+    .footer-brand p { font-size: .85rem; line-height: 1.7; }
+
+    .footer-col h4 {
+      font-family: 'Space Grotesk', sans-serif; font-size: .85rem;
+      color: rgba(255,255,255,.8); font-weight: 700; margin-bottom: 12px;
+      text-transform: uppercase; letter-spacing: .08em;
+    }
+
+    .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+
+    .footer-col a {
+      color: rgba(255,255,255,.45); text-decoration: none; font-size: .85rem; transition: color .2s;
+    }
+
+    .footer-col a:hover { color: var(--white); }
+
+    .footer-divider { border: none; border-top: 1px solid rgba(255,255,255,.08); margin-bottom: 24px; }
+
+    .footer-bottom {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: .8rem; flex-wrap: wrap; gap: 8px;
+    }
+
+    .footer-bottom .accent { color: var(--accent); }
+
+    /* ============================================================
+       SCROLL REVEAL
+    ============================================================ */
+    .reveal {
+      opacity: 0; transform: translateY(28px); transition: all .6s ease;
+    }
+
+    .reveal.visible {
+      opacity: 1; transform: translateY(0);
+    }
+
+    /* ============================================================
+       RESPONSIVE
+    ============================================================ */
+    @media (max-width: 900px) {
+      #sobre .sobre-grid { grid-template-columns: 1fr; }
+      .hero-visual { display: none; }
+      #pilares .pilares-grid { grid-template-columns: 1fr; }
+      #equipe .equipe-grid { grid-template-columns: repeat(2, 1fr); }
+      #publico .publico-cards { grid-template-columns: 1fr; }
+      #pedagogico .ped-grid { grid-template-columns: 1fr; }
+      #registros .reg-grid { grid-template-columns: repeat(2, 1fr); }
+      .nav-links { display: none; }
+      .hamburger { display: flex; }
+      #objetivo .obj-box { flex-direction: column; }
+      #oquepc .pc-highlights { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 600px) {
+      section { padding: 56px 5%; }
+      #equipe .equipe-grid { grid-template-columns: 1fr; }
+      #registros .reg-grid { grid-template-columns: 1fr; }
+      .stat-row { flex-direction: column; }
+      .hero-btns { flex-direction: column; }
+      .scratch-btns { flex-direction: column; }
+    }
+
+    /* ============================================================
+       BACK TO TOP
+    ============================================================ */
+    #back-top {
+      position: fixed; bottom: 28px; right: 28px; z-index: 900;
+      width: 46px; height: 46px; border-radius: 50%;
+      background: var(--accent); border: none; cursor: pointer;
+      display: none; align-items: center; justify-content: center;
+      box-shadow: 0 4px 16px rgba(255,107,53,.4);
+      transition: transform .2s;
+    }
+
+    #back-top.show { display: flex; }
+    #back-top:hover { transform: translateY(-3px); }
+  </style>
+</head>
+<body>
+
+  <!-- ============================================================
+       NAV
+  ============================================================ -->
+  <nav>
+    <a href="#hero" class="nav-logo">
+      <!-- Scratch cat minimal SVG logo -->
+      <svg class="scratch-cat" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="20" cy="20" r="20" fill="#FF6B35"/>
+        <path d="M12 26 C12 20 14 14 20 13 C26 14 28 20 28 26" fill="white" opacity=".9"/>
+        <circle cx="16.5" cy="19.5" r="2" fill="#1a3a6e"/>
+        <circle cx="23.5" cy="19.5" r="2" fill="#1a3a6e"/>
+        <path d="M17 24 Q20 27 23 24" stroke="#1a3a6e" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+        <path d="M12 15 L10 11 M14 14 L13 10" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+        <path d="M28 15 L30 11 M26 14 L27 10" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>
+      Scratch PC
+    </a>
+
+    <ul class="nav-links">
+      <li><a href="#sobre">Sobre</a></li>
+      <li><a href="#pilares">Pilares</a></li>
+      <li><a href="#metodologia">Metodologia</a></li>
+      <li><a href="#jogo">Jogo</a></li>
+      <li><a href="#equipe">Equipe</a></li>
+      <li><a href="#feedback" class="nav-cta">Feedback</a></li>
+    </ul>
+
+    <button class="hamburger" aria-label="Menu" onclick="toggleMenu()">
+      <span></span><span></span><span></span>
+    </button>
+  </nav>
+
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="#sobre"       onclick="closeMenu()">Sobre o Projeto</a>
+    <a href="#objetivo"    onclick="closeMenu()">Objetivo</a>
+    <a href="#publico"     onclick="closeMenu()">Público-Alvo</a>
+    <a href="#metodologia" onclick="closeMenu()">Metodologia</a>
+    <a href="#pilares"     onclick="closeMenu()">Pilares</a>
+    <a href="#jogo"        onclick="closeMenu()">Jogo</a>
+    <a href="#equipe"      onclick="closeMenu()">Equipe</a>
+    <a href="#feedback"    onclick="closeMenu()">Feedback</a>
+  </div>
+
+  <!-- ============================================================
+       HERO
+  ============================================================ -->
+  <section id="hero">
+    <!-- Floating code decorations -->
+    <div class="code-float cf1">if solucao == True:<br>&nbsp;&nbsp;celebrar()</div>
+    <div class="code-float cf2">para cada passo em algoritmo:<br>&nbsp;&nbsp;executar(passo)</div>
+    <div class="code-float cf3">def decompor(problema):<br>&nbsp;&nbsp;return partes_menores</div>
+    <div class="code-float cf4">padrão = encontrar(dados)</div>
+    <div class="code-float cf5">abstração(informações_essenciais)</div>
+
+    <div class="hero-content">
+      <div class="hero-badge">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="7" fill="#FF6B35"/><path d="M4 7l2 2 4-4" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Projeto Extensionista · UNIPÊ 2026
+      </div>
+
+      <h1>Jogo no Scratch –<br><span>Pensamento</span><br>Computacional</h1>
+
+      <p>Aprendendo lógica, criatividade e resolução de problemas de forma interativa, divertida e acessível através da plataforma Scratch.</p>
+
+      <div class="hero-btns">
+        <a href="#sobre" class="btn-primary">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 1v14M1 8h14" stroke="white" stroke-width="2" stroke-linecap="round"/></svg>
+          Conheça o Projeto
+        </a>
+        <a href="#jogo" class="btn-outline">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 2l10 6-10 6V2z" fill="white"/></svg>
+          Jogar Agora
+        </a>
+      </div>
+    </div>
+
+    <!-- Hero illustration -->
+    <div class="hero-visual">
+      <svg viewBox="0 0 420 360" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- Monitor -->
+        <rect x="60" y="40" width="300" height="200" rx="16" fill="rgba(255,255,255,.07)" stroke="rgba(255,255,255,.18)" stroke-width="2"/>
+        <rect x="60" y="40" width="300" height="32" rx="16" fill="rgba(255,255,255,.12)"/>
+        <circle cx="84" cy="56" r="5" fill="rgba(255,107,53,.8)"/>
+        <circle cx="104" cy="56" r="5" fill="rgba(247,201,72,.8)"/>
+        <circle cx="124" cy="56" r="5" fill="rgba(72,199,142,.8)"/>
+        <!-- Code lines -->
+        <rect x="88" y="92" width="180" height="8" rx="4" fill="rgba(255,107,53,.6)"/>
+        <rect x="100" y="112" width="140" height="8" rx="4" fill="rgba(255,255,255,.25)"/>
+        <rect x="100" y="132" width="160" height="8" rx="4" fill="rgba(255,255,255,.25)"/>
+        <rect x="112" y="152" width="100" height="8" rx="4" fill="rgba(247,201,72,.5)"/>
+        <rect x="112" y="172" width="120" height="8" rx="4" fill="rgba(255,255,255,.25)"/>
+        <rect x="88" y="192" width="80" height="8" rx="4" fill="rgba(72,199,142,.5)"/>
+        <!-- Scratch blocks -->
+        <rect x="240" y="100" width="90" height="36" rx="8" fill="#FF6B35"/>
+        <text x="285" y="122" font-family="Space Grotesk" font-size="11" fill="white" text-anchor="middle" font-weight="700">mover 10 passos</text>
+        <rect x="240" y="144" width="90" height="36" rx="8" fill="#f7c948"/>
+        <text x="285" y="166" font-family="Space Grotesk" font-size="11" fill="#1a2f5e" text-anchor="middle" font-weight="700">se tocar borda</text>
+        <rect x="240" y="188" width="90" height="28" rx="8" fill="rgba(72,199,142,.8)"/>
+        <text x="285" y="206" font-family="Space Grotesk" font-size="11" fill="white" text-anchor="middle" font-weight="700">repetir 10x</text>
+        <!-- Stand -->
+        <rect x="175" y="240" width="70" height="14" rx="7" fill="rgba(255,255,255,.12)"/>
+        <rect x="195" y="238" width="30" height="14" rx="0" fill="rgba(255,255,255,.08)"/>
+        <!-- Stars -->
+        <text x="350" y="80" font-size="22" opacity=".4">✦</text>
+        <text x="70" y="290" font-size="16" opacity=".3">✦</text>
+        <text x="340" y="300" font-size="12" opacity=".3">✦</text>
+      </svg>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       SOBRE O PROJETO
+  ============================================================ -->
+  <section id="sobre">
+    <div class="sobre-grid">
+      <div class="sobre-text reveal">
+        <span class="section-label">01 — Sobre o Projeto</span>
+        <h2 class="section-title">Descrição do Projeto</h2>
+        <p>A intervenção consiste no desenvolvimento de uma página web contendo informações sobre o Pensamento Computacional e um jogo criado na plataforma Scratch.</p>
+        <p>O público terá acesso a conteúdos explicativos sobre os quatro pilares do Pensamento Computacional e poderá interagir diretamente com o jogo para aplicar os conhecimentos adquiridos.</p>
+        <p>A proposta busca combater a falta de contato de crianças, jovens e adolescentes com conceitos básicos de lógica e resolução de problemas, promovendo o desenvolvimento do raciocínio lógico de forma simples, prática e divertida.</p>
+        <div class="stat-row">
+          <div class="stat-item">
+            <div class="num">4</div>
+            <div class="lbl">Pilares do PC</div>
+          </div>
+          <div class="stat-item">
+            <div class="num">7</div>
+            <div class="lbl">Etapas metodológicas</div>
+          </div>
+          <div class="stat-item">
+            <div class="num">6</div>
+            <div class="lbl">Integrantes</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sobre-visual reveal">
+        <div class="sobre-tag">
+          <svg width="22" height="22" viewBox="0 0 22 22" fill="none"><rect width="22" height="22" rx="6" fill="rgba(255,255,255,.2)"/><path d="M6 11h10M11 6v10" stroke="white" stroke-width="2" stroke-linecap="round"/></svg>
+          Plataforma Scratch
+        </div>
+        <div class="sobre-tag">
+          <svg width="22" height="22" viewBox="0 0 22 22" fill="none"><rect width="22" height="22" rx="6" fill="rgba(255,255,255,.2)"/><path d="M5 11l4 4 8-8" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Educação Tecnológica
+        </div>
+        <div class="sobre-tag">
+          <svg width="22" height="22" viewBox="0 0 22 22" fill="none"><rect width="22" height="22" rx="6" fill="rgba(255,255,255,.2)"/><circle cx="11" cy="9" r="3" stroke="white" stroke-width="2"/><path d="M5 19c0-3.3 2.7-6 6-6s6 2.7 6 6" stroke="white" stroke-width="2" stroke-linecap="round"/></svg>
+          Crianças, Jovens e Adolescentes
+        </div>
+        <div class="sobre-tag">
+          <svg width="22" height="22" viewBox="0 0 22 22" fill="none"><rect width="22" height="22" rx="6" fill="rgba(255,255,255,.2)"/><path d="M4 15L9 9l4 5 3-3 2 2" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Raciocínio Lógico e Criativo
+        </div>
+        <div class="sobre-tag">
+          <svg width="22" height="22" viewBox="0 0 22 22" fill="none"><rect width="22" height="22" rx="6" fill="rgba(255,255,255,.2)"/><path d="M11 4v4M11 14v4M4 11h4M14 11h4" stroke="white" stroke-width="2" stroke-linecap="round"/></svg>
+          Projeto Extensionista UNIPÊ 2026
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       OBJETIVO
+  ============================================================ -->
+  <section id="objetivo" class="section-alt">
+    <div class="section-header reveal">
+      <span class="section-label">02 — Objetivo</span>
+      <h2 class="section-title">Objetivo da Intervenção</h2>
+    </div>
+    <div class="obj-box reveal">
+      <div class="obj-icon">
+        <svg width="36" height="36" viewBox="0 0 36 36" fill="none"><circle cx="18" cy="18" r="14" stroke="white" stroke-width="2.5"/><circle cx="18" cy="18" r="7" stroke="white" stroke-width="2.5"/><circle cx="18" cy="18" r="2" fill="white"/></svg>
+      </div>
+      <div>
+        <h3>Nossa Meta Principal</h3>
+        <p>Desenvolver o Pensamento Computacional por meio de um jogo educacional criado no Scratch, permitindo que crianças, jovens e adolescentes compreendam conceitos fundamentais de lógica, organização de ideias e resolução de problemas de forma acessível e divertida.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       PÚBLICO-ALVO
+  ============================================================ -->
+  <section id="publico">
+    <div class="section-header reveal">
+      <span class="section-label">03 — Público-Alvo</span>
+      <h2 class="section-title">Para quem é este projeto?</h2>
+    </div>
+
+    <div class="publico-cards reveal">
+      <div class="pub-card">
+        <span class="pub-emoji">🧒</span>
+        <h3>Crianças</h3>
+        <p>Primeiras experiências com lógica e programação de forma lúdica</p>
+      </div>
+      <div class="pub-card">
+        <span class="pub-emoji">🧑</span>
+        <h3>Jovens</h3>
+        <p>Desenvolvimento do raciocínio lógico e habilidades computacionais</p>
+      </div>
+      <div class="pub-card">
+        <span class="pub-emoji">👦</span>
+        <h3>Adolescentes</h3>
+        <p>Preparação para o universo digital e resolução de problemas reais</p>
+      </div>
+    </div>
+
+    <div class="pub-desc reveal">
+      <strong>Perfil do Participante:</strong> O projeto foi planejado para participantes que possuem pouco ou nenhum contato com conceitos de programação e Pensamento Computacional, tornando a experiência acolhedora e acessível para todos.
+    </div>
+  </section>
+
+  <!-- ============================================================
+       METODOLOGIA
+  ============================================================ -->
+  <section id="metodologia" class="section-alt">
+    <div class="section-header reveal">
+      <span class="section-label">04 — Metodologia</span>
+      <h2 class="section-title">Etapas da Intervenção</h2>
+      <p class="section-sub">Uma sequência didática cuidadosamente estruturada para garantir a melhor experiência de aprendizagem.</p>
+    </div>
+
+    <div class="timeline reveal">
+      <div class="t-item">
+        <div class="t-dot">1</div>
+        <div class="t-content">
+          <h4>Apresentação do Projeto</h4>
+          <p>Boas-vindas, contextualização do projeto e introdução à equipe responsável.</p>
+        </div>
+      </div>
+      <div class="t-item">
+        <div class="t-dot">2</div>
+        <div class="t-content">
+          <h4>Introdução ao Pensamento Computacional</h4>
+          <p>Explicação acessível sobre o conceito e sua importância no dia a dia.</p>
+        </div>
+      </div>
+      <div class="t-item">
+        <div class="t-dot">3</div>
+        <div class="t-content">
+          <h4>Explicação dos Quatro Pilares</h4>
+          <p>Apresentação de decomposição, padrões, abstração e algoritmos com exemplos práticos.</p>
+        </div>
+      </div>
+      <div class="t-item">
+        <div class="t-dot">4</div>
+        <div class="t-content">
+          <h4>Instruções do Jogo</h4>
+          <p>Tutorial de como jogar e quais objetivos devem ser alcançados durante a partida.</p>
+        </div>
+      </div>
+      <div class="t-item">
+        <div class="t-dot">5</div>
+        <div class="t-content">
+          <h4>Execução do Jogo no Scratch</h4>
+          <p>Momento interativo: os participantes jogam e vivenciam os conceitos na prática.</p>
+        </div>
+      </div>
+      <div class="t-item">
+        <div class="t-dot">6</div>
+        <div class="t-content">
+          <h4>Aplicação dos Conceitos Aprendidos</h4>
+          <p>Reflexão guiada sobre como os pilares aparecem durante a experiência do jogo.</p>
+        </div>
+      </div>
+      <div class="t-item">
+        <div class="t-dot">7</div>
+        <div class="t-content">
+          <h4>Feedback do Participante</h4>
+          <p>Coleta de impressões, avaliações e sugestões para aprimorar o projeto.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       O QUE É PENSAMENTO COMPUTACIONAL
+  ============================================================ -->
+  <section id="oquepc">
+    <div class="section-header reveal">
+      <span class="section-label">05 — Conceito Central</span>
+      <h2 class="section-title">O que é Pensamento Computacional?</h2>
+    </div>
+
+    <p class="pc-text reveal">
+      Pensamento Computacional é uma abordagem para resolver problemas utilizando estratégias inspiradas na Ciência da Computação. Ele auxilia na organização das ideias, identificação de padrões, criação de soluções eficientes e desenvolvimento do raciocínio lógico — habilidades essenciais para o mundo atual.
+    </p>
+
+    <div class="pc-highlights reveal">
+      <div class="pc-hl">
+        <div class="pc-hl-icon">
+          <svg width="22" height="22" viewBox="0 0 22 22" fill="none"><path d="M4 11l4 4 10-8" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <span>Resolve problemas complexos de forma estruturada</span>
+      </div>
+      <div class="pc-hl">
+        <div class="pc-hl-icon">
+          <svg width="22" height="22" viewBox="0 0 22 22" fill="none"><circle cx="11" cy="11" r="8" stroke="white" stroke-width="2"/><path d="M11 7v4l3 3" stroke="white" stroke-width="2" stroke-linecap="round"/></svg>
+        </div>
+        <span>Organiza ideias e prioriza informações relevantes</span>
+      </div>
+      <div class="pc-hl">
+        <div class="pc-hl-icon">
+          <svg width="22" height="22" viewBox="0 0 22 22" fill="none"><path d="M5 11h12M11 5l6 6-6 6" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <span>Identifica padrões e cria soluções reutilizáveis</span>
+      </div>
+      <div class="pc-hl">
+        <div class="pc-hl-icon">
+          <svg width="22" height="22" viewBox="0 0 22 22" fill="none"><path d="M8 6h6M8 10h6M8 14h4" stroke="white" stroke-width="2" stroke-linecap="round"/></svg>
+        </div>
+        <span>Desenvolve o raciocínio lógico de forma prática</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       OS QUATRO PILARES
+  ============================================================ -->
+  <section id="pilares" class="section-alt">
+    <div class="section-header reveal">
+      <span class="section-label">06 — Fundamentos</span>
+      <h2 class="section-title">Os Quatro Pilares</h2>
+      <p class="section-sub">O Pensamento Computacional é sustentado por quatro conceitos fundamentais que se complementam.</p>
+    </div>
+
+    <div class="pilares-grid reveal">
+
+      <div class="pilar-card">
+        <div class="pilar-num">01</div>
+        <div class="pilar-header">
+          <div class="pilar-icon pi-1">
+            <svg width="28" height="28" viewBox="0 0 28 28" fill="none"><rect x="4" y="4" width="9" height="9" rx="3" fill="#FF6B35"/><rect x="15" y="4" width="9" height="9" rx="3" fill="#FF6B35" opacity=".5"/><rect x="4" y="15" width="9" height="9" rx="3" fill="#FF6B35" opacity=".5"/><rect x="15" y="15" width="9" height="9" rx="3" fill="#FF6B35" opacity=".3"/></svg>
+          </div>
+          <h3>Decomposição</h3>
+        </div>
+        <div class="pilar-body">O participante compreenderá que problemas complexos podem ser divididos em partes menores e mais simples — tornando qualquer desafio mais gerenciável e fácil de resolver.</div>
+      </div>
+
+      <div class="pilar-card">
+        <div class="pilar-num">02</div>
+        <div class="pilar-header">
+          <div class="pilar-icon pi-2">
+            <svg width="28" height="28" viewBox="0 0 28 28" fill="none"><circle cx="8" cy="14" r="4" fill="#f7c948"/><circle cx="20" cy="14" r="4" fill="#f7c948" opacity=".6"/><path d="M12 14 Q16 8 20 14 Q16 20 12 14z" fill="#f7c948" opacity=".3"/></svg>
+          </div>
+          <h3>Reconhecimento de Padrões</h3>
+        </div>
+        <div class="pilar-body">O participante identificará comportamentos repetitivos e soluções que podem ser reutilizadas, aprendendo a enxergar semelhanças entre problemas diferentes.</div>
+      </div>
+
+      <div class="pilar-card">
+        <div class="pilar-num">03</div>
+        <div class="pilar-header">
+          <div class="pilar-icon pi-3">
+            <svg width="28" height="28" viewBox="0 0 28 28" fill="none"><rect x="4" y="8" width="20" height="12" rx="4" fill="#2d5fa5" opacity=".2"/><rect x="8" y="11" width="12" height="6" rx="2" fill="#2d5fa5"/></svg>
+          </div>
+          <h3>Abstração</h3>
+        </div>
+        <div class="pilar-body">O participante aprenderá a focar apenas nas informações mais importantes para resolver um problema, ignorando detalhes desnecessários com eficiência.</div>
+      </div>
+
+      <div class="pilar-card">
+        <div class="pilar-num">04</div>
+        <div class="pilar-header">
+          <div class="pilar-icon pi-4">
+            <svg width="28" height="28" viewBox="0 0 28 28" fill="none"><path d="M6 8h16M6 14h10M6 20h14" stroke="#48c78e" stroke-width="2.5" stroke-linecap="round"/></svg>
+          </div>
+          <h3>Algoritmos</h3>
+        </div>
+        <div class="pilar-body">O participante entenderá a importância de sequências lógicas de instruções para atingir um objetivo, aprendendo a planejar etapas antes de executá-las.</div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ============================================================
+       FLUXOGRAMA
+  ============================================================ -->
+  <section id="fluxograma">
+    <div class="section-header reveal">
+      <span class="section-label">07 — Processo</span>
+      <h2 class="section-title">Fluxograma da Intervenção</h2>
+    </div>
+ 
+      <<div style="text-align:center; width:100%;">
+    <img
+        src="https://imgur.com/a/H8sRsaZ"
+        alt="Fluxograma da Intervenção"
+        style="
+            width: 70%;
+            max-width: 800px;
+            height: auto;
+            display: block;
+            margin: 0 auto;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        "
+    >
+</div>   
+</div>
+    <p class="fluxo-label">Fluxograma do processo de aprendizagem aplicado durante a intervenção.</p>
+  </section>
+
+  <!-- ============================================================
+       OBJETO DE APRENDIZAGEM – JOGO
+  ============================================================ -->
+  <section id="jogo" class="section-alt">
+    <div class="section-header reveal">
+      <span class="section-label">08 — Objeto de Aprendizagem</span>
+      <h2 class="section-title">Jogo Desenvolvido no Scratch</h2>
+      <p class="section-sub">O jogo foi desenvolvido para proporcionar uma experiência interativa e divertida relacionada aos conceitos do Pensamento Computacional.</p>
+    </div>
+
+    <div class="scratch-container reveal">
+      <!-- Substituir o conteúdo abaixo pelo iframe do Scratch quando disponível -->
+      <iframe src="https://scratch.mit.edu/projects/1334998312/embed" allowtransparency="true" width="485" height="402" frameborder="0" scrolling="no" allowfullscreen></iframe>
+      <div class="scratch-btns">
+        <a href="https://scratch.mit.edu" target="_blank" class="btn-outline">
+          Conhecer o Scratch
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       TABELA – COMO O JOGO TRABALHA O PC
+  ============================================================ -->
+  <section id="tabela">
+    <div class="section-header reveal">
+      <span class="section-label">09 — Conexão Pedagógica</span>
+      <h2 class="section-title">Como o Jogo Trabalha o Pensamento Computacional</h2>
+      <p class="section-sub">Cada mecânica do jogo foi desenhada para reforçar um pilar específico do Pensamento Computacional.</p>
+    </div>
+
+    <div class="reveal" style="overflow-x:auto;">
+      <table id="tabela">
+        <thead>
+          <tr>
+            <th>Pilar</th>
+            <th>Aplicação no Jogo</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="pilar-pill">🧩 Decomposição</span></td>
+            <td>Divisão das tarefas do jogo em etapas progressivas e gerenciáveis</td>
+          </tr>
+          <tr>
+            <td><span class="pilar-pill">🔁 Padrões</span></td>
+            <td>Identificação de comportamentos repetitivos nos desafios do jogo</td>
+          </tr>
+          <tr>
+            <td><span class="pilar-pill">🎯 Abstração</span></td>
+            <td>Foco apenas nas informações essenciais para avançar no jogo</td>
+          </tr>
+          <tr>
+            <td><span class="pilar-pill">📋 Algoritmos</span></td>
+            <td>Sequência lógica de comandos para atingir os objetivos do jogo</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       DESCRIÇÃO PEDAGÓGICA
+  ============================================================ -->
+  <section id="pedagogico" class="section-alt">
+    <div class="section-header reveal">
+      <span class="section-label">10 — Aplicação Educacional</span>
+      <h2 class="section-title">Descrição Pedagógica</h2>
+    </div>
+
+    <p class="ped-text reveal">
+      O recurso foi desenvolvido para apoiar o ensino do Pensamento Computacional de maneira acessível e interativa. O jogo pode ser utilizado em escolas, projetos educacionais, oficinas e atividades extracurriculares, permitindo que os participantes pratiquem conceitos importantes enquanto se divertem.
+    </p>
+
+    <div class="ped-grid reveal">
+      <div class="ped-card">
+        <div class="ped-icon">
+          <svg width="26" height="26" viewBox="0 0 26 26" fill="none"><path d="M4 6h18M4 13h14M4 20h10" stroke="#1a3a6e" stroke-width="2" stroke-linecap="round"/></svg>
+        </div>
+        <h4>Escolas e Colégios</h4>
+        <p>Integração curricular com disciplinas de tecnologia, matemática e lógica.</p>
+      </div>
+      <div class="ped-card">
+        <div class="ped-icon">
+          <svg width="26" height="26" viewBox="0 0 26 26" fill="none"><circle cx="13" cy="10" r="4" stroke="#1a3a6e" stroke-width="2"/><path d="M5 22c0-4.4 3.6-8 8-8s8 3.6 8 8" stroke="#1a3a6e" stroke-width="2" stroke-linecap="round"/></svg>
+        </div>
+        <h4>Oficinas e Workshops</h4>
+        <p>Atividades presenciais ou remotas com grupos de diferentes faixas etárias.</p>
+      </div>
+      <div class="ped-card">
+        <div class="ped-icon">
+          <svg width="26" height="26" viewBox="0 0 26 26" fill="none"><path d="M13 4v18M4 13h18" stroke="#1a3a6e" stroke-width="2" stroke-linecap="round"/></svg>
+        </div>
+        <h4>Atividades Extracurriculares</h4>
+        <p>Espaços de aprendizagem além da sala de aula, de forma lúdica e envolvente.</p>
+      </div>
+    </div>
+  </section>
+
+   <!-- ============================================================
+       EQUIPE
+  ============================================================ -->
+  <section id="equipe" class="section-alt">
+    <div class="section-header reveal">
+      <span class="section-label">11 — Equipe</span>
+      <h2 class="section-title">Integrantes do Projeto</h2>
+      <p class="section-sub">Conheça os estudantes responsáveis pelo desenvolvimento deste projeto extensionista.</p>
+    </div>
+
+    <div class="equipe-grid reveal">
+      <div class="membro">
+        <div class="avatar">AM</div>
+        <h4>Artur Mota Gomes</h4>
+        <p>Desenvolvimento do jogo no Scratch.</p>
+      </div>
+      <div class="membro">
+        <div class="avatar">AV</div>
+        <h4>Arilson do Vale Valério</h4>
+        <p>Pesquisa sobre pensamento computacional.</p>
+      </div>
+      <div class="membro">
+        <div class="avatar">ER</div>
+        <h4>Ednardo Ramos de Araújo Filho</h4>
+        <p>Desenvolvimento na página web.</p>
+      </div>
+      <div class="membro">
+        <div class="avatar">JP</div>
+        <h4>João Pedro David de Oliveira Santos</h4>
+        <p>Produção de conteúdo explicativo dos pilares.</p>
+      </div>
+      <div class="membro">
+        <div class="avatar">FJ</div>
+        <h4>Francisco Juan Feliciano da Silva</h4>
+        <p>Testes e validação da intervenção.</p>
+      </div>
+      <div class="membro">
+        <div class="avatar">MG</div>
+        <h4>Marcelo Gabryel de Sousa Rodrigues</h4>
+        <p>Coordenação do projeto, documentação e integração das atividades.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       FEEDBACK
+  ============================================================ -->
+  <section id="feedback">
+    <div class="section-header reveal">
+      <span class="section-label">12 — Sua Opinião</span>
+      <h2 class="section-title">Feedback dos Participantes</h2>
+      <p class="section-sub">Sua avaliação é fundamental para aprimorarmos o projeto. Compartilhe sua experiência!</p>
+    </div>
+
+    <form class="fb-form reveal" onsubmit="submitFeedback(event)">
+      <div>
+        <label for="fb-nome">Nome</label>
+        <input type="text" id="fb-nome" placeholder="Seu nome completo" />
+      </div>
+
+      <div>
+        <label>Avaliação</label>
+        <div class="stars-row" id="starsRow">
+          <button type="button" class="star-btn" data-val="1" onclick="rateStar(1)">★</button>
+          <button type="button" class="star-btn" data-val="2" onclick="rateStar(2)">★</button>
+          <button type="button" class="star-btn" data-val="3" onclick="rateStar(3)">★</button>
+          <button type="button" class="star-btn" data-val="4" onclick="rateStar(4)">★</button>
+          <button type="button" class="star-btn" data-val="5" onclick="rateStar(5)">★</button>
+        </div>
+      </div>
+
+      <div>
+        <label for="fb-comentario">Comentário</label>
+        <textarea id="fb-comentario" placeholder="Conte sua experiência com o projeto..."></textarea>
+      </div>
+
+      <button type="submit" class="fb-submit">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2 8l5 5L14 3" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Enviar Feedback
+      </button>
+
+      <div class="fb-success" id="fbSuccess">
+        ✅ Obrigado pelo seu feedback! Sua opinião é muito importante para nós.
+      </div>
+    </form>
+  </section>
+
+  <!-- ============================================================
+       FOOTER
+  ============================================================ -->
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <h3>Jogo no Scratch – Pensamento Computacional</h3>
+        <p>Projeto extensionista desenvolvido no Centro Universitário de João Pessoa (UNIPÊ), com o objetivo de promover a educação tecnológica e o raciocínio lógico para crianças, jovens e adolescentes.</p>
+      </div>
+
+      <div class="footer-col">
+        <h4>Seções</h4>
+        <ul>
+          <li><a href="#sobre">Sobre o Projeto</a></li>
+          <li><a href="#pilares">Os Quatro Pilares</a></li>
+          <li><a href="#metodologia">Metodologia</a></li>
+          <li><a href="#jogo">Jogo no Scratch</a></li>
+          <li><a href="#equipe">Equipe</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>Projeto</h4>
+        <ul>
+          <li><a href="#fluxograma">Fluxograma</a></li>
+          <li><a href="#tabela">Aplicação no Jogo</a></li>
+          <li><a href="#registros">Registros</a></li>
+          <li><a href="#feedback">Feedback</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <hr class="footer-divider" />
+
+    <div class="footer-bottom">
+      <span>Pensamento Computacional e Solução de Problemas · <span class="accent">UNIPÊ</span> · Centro Universitário de João Pessoa</span>
+      <span>Projeto Extensionista © 2026</span>
+    </div>
+  </footer>
+
+  <!-- Back to top -->
+  <button id="back-top" aria-label="Voltar ao topo" onclick="window.scrollTo({top:0,behavior:'smooth'})">
+    <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M9 14V4M4 9l5-5 5 5" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </button>
+
+  <!-- ============================================================
+       JAVASCRIPT
+  ============================================================ -->
+  <script>
+    /* ── Mobile menu ── */
+    function toggleMenu() {
+      document.getElementById('mobileMenu').classList.toggle('open');
+    }
+    function closeMenu() {
+      document.getElementById('mobileMenu').classList.remove('open');
+    }
+
+    /* ── Scroll reveal ── */
+    const reveals = document.querySelectorAll('.reveal');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) { e.target.classList.add('visible'); observer.unobserve(e.target); }
+      });
+    }, { threshold: 0.12 });
+    reveals.forEach(r => observer.observe(r));
+
+    /* ── Back to top ── */
+    const backTop = document.getElementById('back-top');
+    window.addEventListener('scroll', () => {
+      backTop.classList.toggle('show', window.scrollY > 400);
+    });
+
+    /* ── Star rating ── */
+    let currentRating = 0;
+    function rateStar(val) {
+      currentRating = val;
+      document.querySelectorAll('.star-btn').forEach(btn => {
+        btn.classList.toggle('active', parseInt(btn.dataset.val) <= val);
+      });
+    }
+
+    /* ── Feedback form ── */
+    function submitFeedback(e) {
+      e.preventDefault();
+      const nome = document.getElementById('fb-nome').value.trim();
+      if (!nome) { alert('Por favor, insira seu nome.'); return; }
+      if (!currentRating) { alert('Por favor, selecione uma avaliação.'); return; }
+      document.getElementById('fbSuccess').style.display = 'block';
+      e.target.querySelector('.fb-submit').style.display = 'none';
+    }
+
+    /* ── Active nav link ── */
+    const sections = document.querySelectorAll('section[id]');
+    const navLinks  = document.querySelectorAll('.nav-links a');
+    window.addEventListener('scroll', () => {
+      let cur = '';
+      sections.forEach(s => {
+        if (window.scrollY >= s.offsetTop - 80) cur = s.id;
+      });
+      navLinks.forEach(a => {
+        a.style.color = a.getAttribute('href') === '#' + cur
+          ? 'white' : '';
+      });
+    });
+  </script>
+</body>
+</html>
